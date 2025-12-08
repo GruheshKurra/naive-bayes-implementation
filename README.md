@@ -123,8 +123,8 @@ $$P(x_i | \text{class}) = \frac{\text{count}(x_i, \text{class}) + \alpha}{\text{
 
 **Training Data:**
 
-| Email | $x_1$ | $x_2$ | Class |
-|-------|-------|-------|-------|
+| Email | $x_1$ (exclamation marks) | $x_2$ (length) | Class |
+|-------|---------------------------|----------------|-------|
 | 1     | 5     | 20    | 1 (spam) |
 | 2     | 3     | 15    | 1 (spam) |
 | 3     | 0     | 50    | 0 (ham) |
@@ -132,62 +132,246 @@ $$P(x_i | \text{class}) = \frac{\text{count}(x_i, \text{class}) + \alpha}{\text{
 
 **Step 1: Calculate statistics for each class**
 
-For **Class 0 (ham)**:
+For **Class 0 (ham)** - emails 3 and 4:
 
-- Samples: emails 3, 4
-- $\mu_0 = [0.5, 47.5]$ (mean of each feature)
-- $\sigma^2_0 = [0.25, 6.25]$ (variance of each feature)
-- $P(\text{ham}) = 2/4 = 0.5$
+*Mean calculation:*
 
-For **Class 1 (spam)**:
+- $\mu_{0,x_1} = \frac{0 + 1}{2} = 0.5$ exclamation marks
+- $\mu_{0,x_2} = \frac{50 + 45}{2} = 47.5$ words
 
-- Samples: emails 1, 2
-- $\mu_1 = [4, 17.5]$
-- $\sigma^2_1 = [1, 6.25]$
-- $P(\text{spam}) = 2/4 = 0.5$
+*Variance calculation:*
 
-**Step 2: Predict for new email: $x = [2, 30]$**
+- $\sigma^2_{0,x_1} = \frac{(0-0.5)^2 + (1-0.5)^2}{2} = \frac{0.25 + 0.25}{2} = 0.25$
+- $\sigma^2_{0,x_2} = \frac{(50-47.5)^2 + (45-47.5)^2}{2} = \frac{6.25 + 6.25}{2} = 6.25$
 
-Calculate likelihood for **Class 0 (ham)**:
+*Prior probability:*
 
-For $x_1 = 2$:
-$$P(x_1=2 | \text{ham}) = \frac{1}{\sqrt{2\pi \times 0.25}} \exp\left(-\frac{(2-0.5)^2}{2 \times 0.25}\right)$$
-$$= \frac{1}{0.886} \exp(-4.5) = 0.0127$$
+- $P(\text{ham}) = \frac{2 \text{ ham emails}}{4 \text{ total emails}} = 0.5$
 
-For $x_2 = 30$:
-$$P(x_2=30 | \text{ham}) = \frac{1}{\sqrt{2\pi \times 6.25}} \exp\left(-\frac{(30-47.5)^2}{2 \times 6.25}\right)$$
-$$= \frac{1}{6.283} \exp(-24.5) = 3.66 \times 10^{-12}$$
-
-**Log posterior for ham:**
-$$\log P(\text{ham} | x) = \log(0.5) + \log(0.0127) + \log(3.66 \times 10^{-12})$$
-$$= -0.693 + (-4.366) + (-26.325) = -31.384$$
-
-Calculate likelihood for **Class 1 (spam)**:
-
-For $x_1 = 2$:
-$$P(x_1=2 | \text{spam}) = \frac{1}{\sqrt{2\pi \times 1}} \exp\left(-\frac{(2-4)^2}{2 \times 1}\right)$$
-$$= \frac{1}{2.507} \exp(-2) = 0.0540$$
-
-For $x_2 = 30$:
-$$P(x_2=30 | \text{spam}) = \frac{1}{\sqrt{2\pi \times 6.25}} \exp\left(-\frac{(30-17.5)^2}{2 \times 6.25}\right)$$
-$$= \frac{1}{6.283} \exp(-12.5) = 6.01 \times 10^{-7}$$
-
-**Log posterior for spam:**
-$$\log P(\text{spam} | x) = \log(0.5) + \log(0.0540) + \log(6.01 \times 10^{-7})$$
-$$= -0.693 + (-2.918) + (-14.325) = -17.936$$
-
-**Step 3: Make prediction**
-
-$$\log P(\text{spam} | x) = -17.936 > -31.384 = \log P(\text{ham} | x)$$
-
-**Prediction: SPAM** ✓
+**Summary for Class 0:** $\mu_0 = [0.5, 47.5]$, $\sigma^2_0 = [0.25, 6.25]$, $P(\text{ham}) = 0.5$
 
 ---
 
-### Example 2: Multinomial Naive Bayes (Text Classification)
+For **Class 1 (spam)** - emails 1 and 2:
 
-**Problem:** Classify messages as spam (1) or ham (0) using word counts.
+*Mean calculation:*
 
+- $\mu_{1,x_1} = \frac{5 + 3}{2} = 4$ exclamation marks
+- $\mu_{1,x_2} = \frac{20 + 15}{2} = 17.5$ words
+
+*Variance calculation:*
+
+- $\sigma^2_{1,x_1} = \frac{(5-4)^2 + (3-4)^2}{2} = \frac{1 + 1}{2} = 1$
+- $\sigma^2_{1,x_2} = \frac{(20-17.5)^2 + (15-17.5)^2}{2} = \frac{6.25 + 6.25}{2} = 6.25$
+
+*Prior probability:*
+
+- $P(\text{spam}) = \frac{2 \text{ spam emails}}{4 \text{ total emails}} = 0.5$
+
+**Summary for Class 1:** $\mu_1 = [4, 17.5]$, $\sigma^2_1 = [1, 6.25]$, $P(\text{spam}) = 0.5$
+
+**Step 2: Predict for new email with features $x = [2, 30]$**
+
+*We need to calculate:* $P(\text{class} | x) \propto P(\text{class}) \times P(x_1 | \text{class}) \times P(x_2 | \text{class})$
+
+---
+
+**Calculate likelihood for Class 0 (ham):**
+
+*For feature $x_1 = 2$ exclamation marks:*
+
+Using the Gaussian PDF formula with $\mu = 0.5$, $\sigma^2 = 0.25$:
+
+$$P(x_1=2 | \text{ham}) = \frac{1}{\sqrt{2\pi \times 0.25}} \exp\left(-\frac{(2-0.5)^2}{2 \times 0.25}\right)$$
+
+Breaking down the calculation:
+
+- Numerator in exponent: $(2 - 0.5)^2 = 1.5^2 = 2.25$
+- Denominator in exponent: $2 \times 0.25 = 0.5$
+- Exponent: $-\frac{2.25}{0.5} = -4.5$
+- $\exp(-4.5) = 0.0111$
+- Normalizing constant: $\frac{1}{\sqrt{2\pi \times 0.25}} = \frac{1}{\sqrt{1.571}} = \frac{1}{1.253} = 0.798$
+- **Result:** $0.798 \times 0.0111 = 0.00886$
+
+*For feature $x_2 = 30$ words:*
+
+Using $\mu = 47.5$, $\sigma^2 = 6.25$:
+
+$$P(x_2=30 | \text{ham}) = \frac{1}{\sqrt{2\pi \times 6.25}} \exp\left(-\frac{(30-47.5)^2}{2 \times 6.25}\right)$$
+
+Breaking down:
+
+- Numerator: $(30 - 47.5)^2 = (-17.5)^2 = 306.25$
+- Denominator: $2 \times 6.25 = 12.5$
+- Exponent: $-\frac{306.25}{12.5} = -24.5$
+- $\exp(-24.5) = 2.14 \times 10^{-11}$ (extremely small!)
+- Normalizing constant: $\frac{1}{\sqrt{39.27}} = 0.159$
+- **Result:** $0.159 \times 2.14 \times 10^{-11} = 3.41 \times 10^{-12}$
+
+*Why so small?* Because 30 words is very far from ham's typical length of ~47.5 words!
+
+**Log posterior for ham:**
+$$\log P(\text{ham} | x) = \log(0.5) + \log(0.00886) + \log(3.41 \times 10^{-12})$$
+$$= -0.693 + (-4.726) + (-26.402) = -31.821$$
+
+---
+
+**Calculate likelihood for Class 1 (spam):**
+
+*For feature $x_1 = 2$ exclamation marks:*
+
+Using $\mu = 4$, $\sigma^2 = 1$:
+
+$$P(x_1=2 | \text{spam}) = \frac{1}{\sqrt{2\pi \times 1}} \exp\left(-\frac{(2-4)^2}{2 \times 1}\right)$$
+
+BMessage 1:* "Win free money!" → contains "free" once, "money" once
+*Message 2:* "Free offer!" → contains "free" once
+*Message 3:* "Meeting at lunch" → contains "meeting" once, "lunch" once
+
+---
+
+**Step 1: Count features per class**
+
+For **Class 0 (ham)** - only message 3:
+
+*Raw counts for each word:*
+
+- "free": 0 times
+- "money": 0 times
+- "meeting": 1 time
+- "lunch": 1 timeLaplace smoothing (α=1)**
+
+*Why smoothing?* Without it, if a word never appeared in a class, its probability would be 0, making the entire posterior 0 (since we multiply probabilities). Smoothing adds a "pseudo-count" to prevent this.
+
+**Formula:** $P(\text{word} | \text{class}) = \frac{\text{count}(\text{word in class}) + \alpha}{\text{total words in class} + \alpha \times \text{vocabulary size}}$
+
+---
+
+For **Class 0 (ham):**
+
+Parameters: total words = 2, vocabulary size = 4, α = 1
+
+$$P(\text{"free"} | \text{ham}) = \frac{0 + 1}{2 + 1 \times 4} = \frac{1}{6} = 0.167$$
+
+*Interpretation:* "free" never appeared in ham, but smoothing gives it a small non-zero probability.
+
+$$P(\text{"money"} | \text{ham}) = \frac{0 + 1}{6} = \frac{1}{6} = 0.167$$
+
+$$P(\text{"meeting"} | \text{ham}) = \frac{1 + 1}{6} = \frac{2}{6} = 0.333$$
+
+*Interpretation:* "meeting" appeared once and gets a higher probability (double the unseen words).
+
+$$P(\text{"lunch"} | \text{ham}) = \frac{1 + 1}{6} = \frac{2}{6} = 0.333$$
+
+**Note:** "meeting" and "lunch" are most indicative of ham messages!
+
+---
+
+For **Class 1 (spam):**
+
+Parameters: total words = 3, vocabulary size = 4, α = 1
+
+$$P(\text{"free"} | \text{spam}) = \frac{2 + 1}{3 + 1 \times 4} = \frac{3}{7} = 0.429$$
+
+*Interpretation:* "free" appeared twice out of 3 total words - very strong indicator of spam!
+
+$$P(\text{"money"} | \text{spam}) = \frac{1 + 1}{7} = \frac{2}{7} = 0.286$$
+
+*Interpretation:* "money" appeared once - also indicates spam.
+
+$$P(\text{"meeting"} | \text{spam}) = \frac{0 + 1}{7} = \frac{1}{7} = 0.143$$
+
+*Interpretation:* Never seen in spam, gets minimal smoothed probability.
+
+$$P(\text{"lunch"} | \text{spam}) = \frac{0 + 1}{7} = \frac{1}{7} = 0.143$$
+
+**Note:** "free" and "money" are most indicative of spam messages!
+
+- **Total words in spam class:** $2 + 1 + 0 + 0 = 3$
+
+*Prior probability:*
+
+- $P(\text{spam}) = \frac{2 \text{ spam messages}}{3 \text{ total messages}}}) = \frac{1}{\sqrt{2\pi \times 6.25}} \exp\left(-\frac{(30-17.5)^2}{2 \times 6.25}\right)$$
+
+Breaking down:
+
+- Numerator: $(30 - 17.5)^2 = (12.5)^2 = 156.25$
+- Denominator: $2 \times 6.25 = 12.5$
+- Exponent: $-\frac{156.25}{12.5} = -12.5$
+- $\exp(-12.5) = 3.73 \times 10^{-6}$
+- Normalizing constant: $0.159$
+- **Result:** $0.159 \times 3.73 \times 10^{-6} = 5.93 \times 10^{-7}$
+
+*Still small, but much larger than ham's likelihood!* 30 words is closer to spam's typical 17.5 words.
+
+**Log posterior for spam:**
+$$\log P(\text{spam} | x) = \log(0.5) + \log(0.0539) + \log(5.93 \times 10^{-7})$$
+$$= -0.693 + (-2.920) + (-14.338) = -17.951$$
+
+---
+
+**Step 3: Make prediction - pick class with highest log posterior**
+
+Comparing the log posteriors:
+$$\log P(\text{spam} | x) = -17.951 > -31.821 = → "free money"**
+
+*Word counts in new message:*
+- "free": 1 occurrence
+- "money": 1 occurrence
+- "meeting": 0 occurrences
+- "lunch": 0 occurrences
+
+*Formula:* For multinomial NB, we only multiply probabilities for words that appear (count > 0)
+
+---
+
+**Calculate log posterior for Class 0 (ham):**
+
+Starting with the prior:
+$$\log P(\text{ham}) = \log(0.333) = -1.099$$
+
+Add log likelihood for "free" (appears 1 time):
+$$1 \times \log P(\text{"free"} | \text{ham}) = 1 \times \log(0.167) = -1.792$$
+
+Add log likelihood for "money" (appears 1 time):
+$$1 \times \log P(\text{"money"} | \text{ham}) = 1 \times \log(0.167) = -1.792$$
+
+We skip "meeting" and "lunch" since they don't appear (count = 0).
+
+**Total log posterior:**
+$$\log P(\text{ham} | x) = -1.099 + (-1.792) + (-1.792) = -4.683$$
+
+---
+
+**Calculate log posterior for Class 1 (spam):**
+
+Starting with the prior:
+$$\log P(\text{spam}) = \log(0.667) = -0.405$$
+
+Add log likelihood for "free" (appears 1 time):
+$$1 \times \log P(\text{"free"} | \text{spam}) = 1 \times \log(0.429) = -0.847$$
+
+Add log likelihood for "money" (appears 1 time):
+$$1 \times \log P(\text{"money"} | \text{spam}) = 1 \times \log(0.286) = -1.252$$
+
+**Total log posterior:**
+$$\log P(\text{spam} | x) = -0.405 + (-0.847) + (-1.252) = -2.504$$
+
+---
+
+**Step 4: Make prediction - pick class with highest log posterior**
+
+Comparing:
+$$\log P(\text{spam} | x) = -2.504 > -4.683 = \log P(\text{ham} | x)$$
+
+**Prediction: SPAM ✓**
+
+**Why spam wins:**
+1. Higher prior: 67% of training messages were spam vs. 33% ham
+2. "free" is much more common in spam (42.9%) than ham (16.7%)
+3. "money" is much more common in spam (28.6%) than ham (16.7%)
+
+Both words strongly indicate spam, making the classification confident!
 **Vocabulary:** ["free", "money", "meeting", "lunch"]
 
 **Training Data:**
